@@ -84,6 +84,11 @@ FISHCOMP_RESULT_DISTANCE = 5 if button 2 and 3 are pressed
 There are unused VarClients for weight 4 and weight 5.
 ]]
 
+--[[
+Tracks the time until the start of a new round, does tend to be about 30s behind. Rounds up the minutes.
+var.VarPlayer.DNDTRACKER_FISH_FLINGERS -> 20 at start of round, 10 end of round, 
+]]
+
 local results = {}
 
 local fishHabitats = {}
@@ -120,6 +125,31 @@ fishDistances["Trout"] = nil
 
 local currentHabitat = nil
 
+local function resetFishTable(table)
+    for fish, _ in pairs(table) do
+        table[fish] = nil
+    end
+end
+
+
+local function resetRound()
+    resetFishTable(fishHabitats)
+    resetFishTable(fishHooks)
+    resetFishTable(fishBaits)
+    resetFishTable(fishDistances)
+    results = {}
+end
+
+
+local function watchForFishFlingersRoundEnd()
+    if var.VarPlayer.DNDTRACKER_FISH_FLINGERS.value == 10 then
+        resetRound()
+        pluginui.syncResults(fishHabitats, fishHooks, fishBaits, fishDistances)
+        log("Reset round")
+    end
+end
+
+
 local function watchForFishFlingers(varTransmitEvent)
     if varTransmitEvent.var.configName == 'FISHCOMP_RESULT_RATING' then
         currentHabitat = readRuneScape.handleFishCaught(results, fishBaits, fishHooks, fishDistances)
@@ -140,4 +170,5 @@ local function watchForFishFlingers(varTransmitEvent)
         ": " .. (varTransmitEvent.oldValue or "nil") .. " -> " .. (varTransmitEvent.newValue or "nil"))
 end
 
+Event.ServerLogic.Subscribe("watchForFishFlingersRoundEnd", watchForFishFlingersRoundEnd)
 Event.VarTransmit.Subscribe("watchForFishFlingers", watchForFishFlingers)
