@@ -10,7 +10,7 @@ Fishes[6] = 'Salmon'
 
 local parent = ui.Interfaces:GetComponent(id.Component.TOPLEVEL_V2__GAME_AREA)
 local fish_flinger_solver_window = prettyui.Window.new(parent,
-{ title = 'Fish Flinger Solver', x = 0, y = 0, width = 620, height = 370, scrollable = false })
+{ categoryID = "auto", title = 'Fish Flinger Solver', x = 0, y = 0, width = 620, height = 370, scrollable = false })
 local function on_fish_flinger_solver_tabs_change(tabs, index, value, page)
 end
 local fish_flinger_solver_tabs = fish_flinger_solver_window:AddTabs(
