@@ -1,7 +1,7 @@
-local readRuneScape = require("readRuneScape")
+local readRuneScape = require('readRuneScape')
 local pluginui = nil
 
-print("Fish Flingers Solver loading!")
+print('Fish Flingers Solver loading!')
 
 --[[
 FISHCOMP_RESULT_FISH
@@ -92,36 +92,36 @@ var.VarPlayer.DNDTRACKER_FISH_FLINGERS -> 20 at start of round, 10 end of round,
 local results = {}
 
 local fishHabitats = {}
-fishHabitats["Herring"] = nil
-fishHabitats["Bass"] = nil
-fishHabitats["Cod"] = nil
-fishHabitats["Pike"] = nil
-fishHabitats["Salmon"] = nil
-fishHabitats["Trout"] = nil
+fishHabitats['Herring'] = nil
+fishHabitats['Bass'] = nil
+fishHabitats['Cod'] = nil
+fishHabitats['Pike'] = nil
+fishHabitats['Salmon'] = nil
+fishHabitats['Trout'] = nil
 
 local fishBaits = {}
-fishBaits["Herring"] = nil
-fishBaits["Bass"] = nil
-fishBaits["Cod"] = nil
-fishBaits["Pike"] = nil
-fishBaits["Salmon"] = nil
-fishBaits["Trout"] = nil
+fishBaits['Herring'] = nil
+fishBaits['Bass'] = nil
+fishBaits['Cod'] = nil
+fishBaits['Pike'] = nil
+fishBaits['Salmon'] = nil
+fishBaits['Trout'] = nil
 
 local fishHooks = {}
-fishHooks["Herring"] = nil
-fishHooks["Bass"] = nil
-fishHooks["Cod"] = nil
-fishHooks["Pike"] = nil
-fishHooks["Salmon"] = nil
-fishHooks["Trout"] = nil
+fishHooks['Herring'] = nil
+fishHooks['Bass'] = nil
+fishHooks['Cod'] = nil
+fishHooks['Pike'] = nil
+fishHooks['Salmon'] = nil
+fishHooks['Trout'] = nil
 
 local fishDistances = {}
-fishDistances["Herring"] = nil
-fishDistances["Bass"] = nil
-fishDistances["Cod"] = nil
-fishDistances["Pike"] = nil
-fishDistances["Salmon"] = nil
-fishDistances["Trout"] = nil
+fishDistances['Herring'] = nil
+fishDistances['Bass'] = nil
+fishDistances['Cod'] = nil
+fishDistances['Pike'] = nil
+fishDistances['Salmon'] = nil
+fishDistances['Trout'] = nil
 
 local currentHabitat = nil
 
@@ -163,8 +163,10 @@ end
 local function watchForFishFlingersRoundEnd()
     if var.VarPlayer.DNDTRACKER_FISH_FLINGERS.value == 10 then
         resetRound()
-        pluginui.syncResults(fishHabitats, fishHooks, fishBaits, fishDistances)
-        log("Reset round")
+        if pluginui ~= nil then
+            pluginui.syncResults(fishHabitats, fishHooks, fishBaits, fishDistances)
+        end
+        log('Reset round')
     end
 end
 
@@ -172,25 +174,25 @@ end
 local function watchForFishFlingersLocation()
     -- The user is only moved after the event so check for a few moments after the event
     local check3Ticks = 1  -- 2 ticks just over a second (counting 0)
-    Event.ServerLogic.Subscribe("watchForFishFlingersLocationOnTimeout", function ()
+    Event.ServerLogic.Subscribe('watchForFishFlingersLocationOnTimeout', function ()
         if playerIsAtFishFlingers() or playerIsAtFishFlingersLobby() then
-            log("At fish flingers!")
-            Event.ServerLogic.Unsubscribe("watchForFishFlingersLocationOnTimeout")
+            log('At fish flingers!')
+            Event.ServerLogic.Unsubscribe('watchForFishFlingersLocationOnTimeout')
 
             if pluginui == nil then
-                pluginui = require("pluginui")
+                pluginui = require('pluginui')
             else
                 pluginui.Show()
             end
             return
         elseif pluginui ~= nil then
             pluginui.Hide()
-            log("Not at Fish Flingers")
+            log('Not at Fish Flingers')
         end
         if check3Ticks > 0 then
             check3Ticks = check3Ticks - 1
         else
-            Event.ServerLogic.Unsubscribe("watchForFishFlingersLocationOnTimeout")
+            Event.ServerLogic.Unsubscribe('watchForFishFlingersLocationOnTimeout')
         end
     end)
 end
@@ -211,16 +213,16 @@ local function watchForFishFlingers(varTransmitEvent)
         pluginui.syncResults(fishHabitats, fishHooks, fishBaits, fishDistances)
     end
 
-    log("Value change for " ..
-        (varTransmitEvent.var.configName or "nil") ..
-        ": " .. (varTransmitEvent.oldValue or "nil") .. " -> " .. (varTransmitEvent.newValue or "nil"))
+    log('Value change for ' ..
+        (varTransmitEvent.var.configName or 'nil') ..
+        ': ' .. (varTransmitEvent.oldValue or 'nil') .. ' -> ' .. (varTransmitEvent.newValue or 'nil'))
 end
 
-Event.ServerLogic.Subscribe("watchForFishFlingersRoundEnd", watchForFishFlingersRoundEnd)
-Event.RegionCreated.Subscribe("watchForFishFlingersLocation", watchForFishFlingersLocation)
-Event.WorldCreated.Subscribe("watchForFishFlingersLocation", watchForFishFlingersLocation)
-Event.WorldUpdated.Subscribe("watchForFishFlingersLocation", watchForFishFlingersLocation)
-Event.VarTransmit.Subscribe("watchForFishFlingers", watchForFishFlingers)
+Event.ServerLogic.Subscribe('watchForFishFlingersRoundEnd', watchForFishFlingersRoundEnd)
+Event.RegionCreated.Subscribe('watchForFishFlingersLocation', watchForFishFlingersLocation)
+Event.WorldCreated.Subscribe('watchForFishFlingersLocation', watchForFishFlingersLocation)
+Event.WorldUpdated.Subscribe('watchForFishFlingersLocation', watchForFishFlingersLocation)
+Event.VarTransmit.Subscribe('watchForFishFlingers', watchForFishFlingers)
 
 -- Validate the users location once on plugin start
 watchForFishFlingersLocation()
