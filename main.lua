@@ -1,5 +1,5 @@
 local readRuneScape = require("readRuneScape")
-local pluginui = require("pluginui")
+local pluginui = nil
 
 print("Fish Flingers Solver loading!")
 
@@ -85,7 +85,7 @@ There are unused VarClients for weight 4 and weight 5.
 ]]
 
 --[[
-Tracks the time until the start of a new round, does tend to be about 30s behind. Rounds up the minutes.
+Tracks the time until the start of a new round. Rounds up the minutes.
 var.VarPlayer.DNDTRACKER_FISH_FLINGERS -> 20 at start of round, 10 end of round, 
 ]]
 
@@ -125,6 +125,25 @@ fishDistances["Trout"] = nil
 
 local currentHabitat = nil
 
+
+local function playerIsAtFishFlingersLobby()
+    if World.IsRegion() then return false end
+    local playerCoord = Player.GetEntity().coordGrid
+    if playerCoord.level == 0 and playerCoord.mapSquareX == 40 and playerCoord.mapSquareZ == 55 then
+        return true
+    end
+    return false
+end
+
+
+local function playerIsAtFishFlingers()
+    if not World.IsRegion() then return false end
+    local sourceTile = World.GetRegionSourceForCoordGrid(Player.GetEntity().coordGrid)
+    return sourceTile ~= nil and sourceTile.level == 0
+            and sourceTile.mapSquareX == 40 and sourceTile.mapSquareZ == 55 -- 0, 40, 55 is the fishflingers instance's map tile
+end
+
+
 local function resetFishTable(table)
     for fish, _ in pairs(table) do
         table[fish] = nil
@@ -150,6 +169,33 @@ local function watchForFishFlingersRoundEnd()
 end
 
 
+local function watchForFishFlingersLocation()
+    -- The user is only moved after the event so check for a few moments after the event
+    local check3Ticks = 1  -- 2 ticks just over a second (counting 0)
+    Event.ServerLogic.Subscribe("watchForFishFlingersLocationOnTimeout", function ()
+        if playerIsAtFishFlingers() or playerIsAtFishFlingersLobby() then
+            log("At fish flingers!")
+            Event.ServerLogic.Unsubscribe("watchForFishFlingersLocationOnTimeout")
+
+            if pluginui == nil then
+                pluginui = require("pluginui")
+            else
+                pluginui.Show()
+            end
+            return
+        elseif pluginui ~= nil then
+            pluginui.Hide()
+            log("Not at Fish Flingers")
+        end
+        if check3Ticks > 0 then
+            check3Ticks = check3Ticks - 1
+        else
+            Event.ServerLogic.Unsubscribe("watchForFishFlingersLocationOnTimeout")
+        end
+    end)
+end
+
+
 local function watchForFishFlingers(varTransmitEvent)
     if varTransmitEvent.var.configName == 'FISHCOMP_RESULT_RATING' then
         currentHabitat = readRuneScape.handleFishCaught(results, fishBaits, fishHooks, fishDistances)
@@ -171,4 +217,17 @@ local function watchForFishFlingers(varTransmitEvent)
 end
 
 Event.ServerLogic.Subscribe("watchForFishFlingersRoundEnd", watchForFishFlingersRoundEnd)
+Event.RegionCreated.Subscribe("watchForFishFlingersLocation", watchForFishFlingersLocation)
+Event.WorldCreated.Subscribe("watchForFishFlingersLocation", watchForFishFlingersLocation)
+Event.WorldUpdated.Subscribe("watchForFishFlingersLocation", watchForFishFlingersLocation)
 Event.VarTransmit.Subscribe("watchForFishFlingers", watchForFishFlingers)
+
+-- Validate the users location once on plugin start
+watchForFishFlingersLocation()
+
+
+function PluginShutdown()
+    if pluginui ~= nil then
+        pluginui.Remove()
+    end
+end

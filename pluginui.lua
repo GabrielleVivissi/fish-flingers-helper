@@ -241,6 +241,7 @@ create_fish_hints_row(hints_page, "Salmon", on_hint_salmon_hook_change, on_hint_
 create_fish_hints_row(hints_page, "Trout", on_hint_trout_hook_change, on_hint_trout_distance_change, on_hint_trout_bait_change, hint_rows)
 fish_flinger_solver_tabs:GetPage(3):RefreshRowBackgrounds()
 
+
 function pluginui.syncResults(fishHabitats, fishHooks, fishBaits, fishDistances)
     for index, fish in ipairs(Fishes) do
         overview_rows[fish].habitat.content = fishHabitats[fish] or ""
@@ -269,6 +270,23 @@ function pluginui.syncResults(fishHabitats, fishHooks, fishBaits, fishDistances)
             possibles_rows[fish].hooks[fishHooks[fish]].content = ''
         end
     end
+end
+
+
+function pluginui.Hide()
+    -- Hide is only introduced in 1.4.0 but only 1.3.3 is available on mod.io for now.
+    fish_flinger_solver_window:Close()
+end
+
+
+function pluginui.Show()
+    fish_flinger_solver_window:Show()
+end
+
+
+function pluginui.Remove()
+    fish_flinger_solver_window:Close()
+    fish_flinger_solver_window:Destroy()
 end
 
 return pluginui
