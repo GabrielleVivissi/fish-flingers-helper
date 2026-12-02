@@ -17,10 +17,10 @@ end
 -- from https://stackoverflow.com/questions/1426954/split-string-in-lua
 function util.mysplit(inputstr, sep)
     if sep == nil then
-        sep = "%s"
+        sep = '%s'
     end
     local t = {}
-    for str in string.gmatch(inputstr, "([^" .. sep .. "]+)") do
+    for str in string.gmatch(inputstr, '([^' .. sep .. ']+)') do
         table.insert(t, str)
     end
     return t

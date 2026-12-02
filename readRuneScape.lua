@@ -1,4 +1,4 @@
-local util = require("util")
+local util = require('util')
 
 local readRuneScape = {}
 
@@ -35,7 +35,7 @@ function readRuneScape.readStatBlock(fishHabitats)
 end
 
 function readRuneScape.handleFishCaught(results, fishBaits, fishHooks, fishDistances)
-    log("Just caught a fish!")
+    log('Just caught a fish!')
 
     local fish = Fishes[var.VarClient.FISHCOMP_RESULT_FISH.value]
     if results[fish] == nil then results[fish] = {} end
